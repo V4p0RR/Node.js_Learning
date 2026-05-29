@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    #result {
+      width: 200px;
+      height: 100px;
+      border: solid 1px red;
+    }
+  </style>
+</head>
+
+<body>
+  <button class="btn1">点击发送请求</button>
+  <div id="result"></div>
+
+
+  <script>
+    //获取button元素
+    const btn = document.querySelector('.btn1')
+    const result = document.querySelector('#result')
+    //绑定事件
+    btn.onclick = function () {  //绑定Ajax操作
+      //1.创建对象
+      const xhr = new XMLHttpRequest()
+      xhr.responseType = 'json'  //在接受之前可以设定接收格式 自动转换为对象
+      xhr.timeout = 2000 //超时设置2s 超过2s没有返回，就取消请求
+      xhr.ontimeout = () => {  //当超时时，会回调这个函数
+        alert('网络异常，我操你妈')
+      }
+      xhr.onerror = () => {  //网络异常问题
+        alert('没网啊我操了')
+      }
+
+      //2.初始化 设置请求方法和url
+      xhr.open('GET', 'http://127.0.0.1:8080/server')
+      //3.发送
+      xhr.send()
+      //4.事件绑定 处理服务端返回的结果
+      //readystate 是xhr对象中的属性
+      //有0，1，2，3，4五个值
+      //0：未初始化 1：open方法调用完毕 2：send方法调用完毕 3：服务端返回了部分结果 4：服务端返回了全部结果
+      xhr.onreadystatechange = function () {
+        //当readystate改变的时候触发
+        //当readystate=4时再处理
+        if (xhr.readyState === 4) {
+          //如果服务端返回了所有结果
+          //判断状态码是否正常  2xx表示成功
+          if (xhr.status >= 200 && xhr.status < 300) {
+            //处理结果  行 头 空行 体
+            //1.响应行
+            console.log(xhr.status) //响应状态码
+            console.log(xhr.statusText)//响应状态字符串
+            console.log(xhr.getAllResponseHeaders()) //所有响应头
+            console.log(xhr.response)//响应体
+
+            result.innerHTML = ` ${xhr.response.name}你好，你今年一定${xhr.response.age}岁了`
+          }
+          else {
+            console.log('ERROR!')
+          }
+        }
+      }
+    }
+
+
+  </script>
+</body>
+
+</html>

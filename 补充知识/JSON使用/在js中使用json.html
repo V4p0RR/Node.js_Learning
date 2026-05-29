@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <script>
+    /*
+    JSON格式的语法
+       let personStr = '{"属性名"：“属性值”, "属性名"：”属性值“, “属性名”：{...}， “属性名”：[]}'  外面用单引号
+    属性值如果是字符串 加双引号 是数字则不用加、
+    属性名必须用双引号括起来
+    多个属性之间用逗号隔开
+    属性还可以是对象，数组,对象数组 等等
+    只有属性 没有方法
+    单双引号必须穿插使用
+    
+    
+    
+       */
+
+    let personStr = '{"name":"张三","age":18,"dog":{"dogname":"小花"},"loveSingers":["周杰伦","王力宏","陶喆"],"friends":[{"fname":"李四"},{"fname":"王五"},{"fname":"赵六"}]}'
+    console.log(personStr)
+    console.log(typeof personStr) //目前是string类型的
+
+    //通过JSON.parse()方法可以将一个json串转换为一个对象
+    let person = JSON.parse(personStr)
+    console.log(person)
+    console.log(person.dog.dogname)
+    console.log(person.loveSingers[0])
+    console.log(person.friends[0].fname)
+
+    //通过JSON.stringify()方法将一个对象转换为json串
+    let personStr1 = JSON.stringify(person)
+    console.log(personStr1)
+    console.log(typeof personStr1)
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+
+<body>
+  <script>
+    /*
+    AJAX:asynchronous JavaScript and xml 异步的js和xml
+   一种将现有的标准组合在一起使用的新方式
+   允许根据用户事件来更新部分页面内容
+    作用：
+    数据交换：通过Ajax可以给服务器发送请求，并获取服务器响应的数据
+    异步交互： 在网页不刷新的情况下向服务端发送http请求 得到http响应 更新部分网页
+        如搜索联想，用户名是否可用
+    也就是客户端在等待服务器响应时可以进行其他操作
+    而同步交互则必须等待服务器响应完成后才能进行下一步操作 如打开网页
+   
+    缺点：没有浏览历史，不能回退
+    存在跨域问题（不能跨域名访问）
+    对seo（搜索引擎优化）不友好  因为爬虫找不到
+
+    */
+    //原生的Ajax写法
+    function getData() {
+      var xmlHttpRequest = new XMLHttpRequest()
+      xmlHttpRequest.open('GET', 'https://yapi.smart-xwork.cn/mock/169327/emp/list')
+      xmlHttpRequest.send();
+
+      xmlHttpRequest.onreadystatechange = function () {
+        if (xmlHttpRequest.readyState == 4 && xmlHttpRequest.status == 200) {
+          document.getElementById('div1').innerHTML = xmlHttpRequest.responseText
+        }
+      }
+    }
+
+  </script>
+</body>
+
+</html>

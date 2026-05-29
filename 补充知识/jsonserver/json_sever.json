@@ -1,0 +1,19 @@
+{
+  "song": [
+    {
+      "id": 1,
+      "name": "Life's a Struggle",
+      "singer": "宋岳庭"
+    },
+    {
+      "id": 2,
+      "name": "暗号",
+      "singer": "周杰伦"
+    },
+    {
+      "id": 3,
+      "name": "泪桥",
+      "singer": "伍佰"
+    }
+  ]
+}
