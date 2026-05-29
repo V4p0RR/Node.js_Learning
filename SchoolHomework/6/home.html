@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="UTF-8">
+  <title>商品主页</title>
+  <style>
+    .highlight {
+      color: red;
+      font-weight: bold;
+    }
+
+    .disabled {
+      color: gray;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+  <h2>当前用户： <span id="welcome-user"></span></h2>
+  <div id="product-list"></div>
+  <div id="pagination"></div>
+
+  <script>
+    const pageSize = 2;
+    let currentPage = 0;
+    let totalItems = 0;
+
+    function getUsernameFromCookie() {
+      const match = document.cookie.match(/username=([^;]+)/);
+      return match ? match[1] : '';
+    }
+
+    function showUsername() {
+      document.getElementById('welcome-user').textContent = getUsernameFromCookie();
+    }
+
+    function loadProducts(pageIndex = 0) {
+      const username = getUsernameFromCookie();
+      fetch('http://localhost:3000/api/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, index: pageIndex * pageSize })
+      })
+        .then(res => res.json())
+        .then(data => {
+          const obj = data.jsonobj;
+          totalItems = obj.total;
+          const listHtml = obj.list.map(p => `
+          <div>
+            <h3>${p.name}</h3>
+            <img src="${p.imageUrl}" alt="${p.name}" width="200" height="150" />
+            <p>${p.remark}</p>
+            <p>库存: ${p.stock}</p>
+            <p>请求用户: ${p.username}</p>
+          </div>
+        `).join('');
+          document.getElementById('product-list').innerHTML = listHtml;
+
+          renderPagination();
+        });
+    }
+
+    function renderPagination() {
+      const totalPages = Math.ceil(totalItems / pageSize);
+      let html = '';
+
+      html += `<button ${currentPage === 0 ? 'class="disabled"' : ''} onclick="goPage(${currentPage - 1})">上一页</button>`;
+
+      const start = Math.max(0, currentPage - 2);
+      const end = Math.min(totalPages, start + 5);
+
+      for (let i = start; i < end; i++) {
+        html += `<button class="${i === currentPage ? 'highlight' : ''}" onclick="goPage(${i})">${i + 1}</button>`;
+      }
+
+      html += `<button ${currentPage >= totalPages - 1 ? 'class="disabled"' : ''} onclick="goPage(${currentPage + 1})">下一页</button>`;
+
+      html += `<span> 共 ${totalPages} 页</span>`;
+      document.getElementById('pagination').innerHTML = html;
+    }
+
+    function goPage(index) {
+      if (index >= 0 && index < Math.ceil(totalItems / pageSize)) {
+        currentPage = index;
+        loadProducts(currentPage);
+      }
+    }
+
+    window.onload = function () {
+      showUsername();
+      loadProducts();
+    };
+  </script>
+</body>
+
+</html>

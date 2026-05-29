@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <title>fff</title>
+  <style>
+    .box {
+      border: 1px solid #333;
+      padding: 10px;
+      margin: 10px;
+      display: inline-block;
+      width: 200px;
+    }
+  </style>
+</head>
+
+<body>
+  <input type="text" id="name" placeholder="姓名">
+  <input type="text" id="note" placeholder="备注">
+  <button onclick="addRecord()">添加</button>
+
+
+  <div id="records"></div>
+
+
+  <button onclick="sortByRandom()">排序</button>
+
+
+  <button onclick="filterSquared()">筛选</button>
+
+  <br />
+  <input type="number" id="modIndex" placeholder="序号">
+  <input type="text" id="modName" placeholder="新姓名">
+  <button onclick="modifyName()">修改</button>
+
+  <br />
+
+  <input type="text" id="nameFilter" placeholder="姓名">
+  <button onclick="filterByName()">筛选</button>
+
+  <script>
+    let memoArray = [];
+    let idCounter = 1;
+
+    function formatTime(date) {
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日${date.getHours()}时${date.getMinutes()}分${date.getSeconds()}秒`;
+    }
+
+    function addRecord() {
+      const name = document.getElementById('name').value;
+      const note = document.getElementById('note').value;
+      const now = new Date();
+      const formattedTime = formatTime(now);
+      const randomValue = Math.floor(Math.random() * 1000); // 0-999随机数
+      const record = {
+        id: idCounter++,
+        name,
+        note,
+        time: formattedTime,
+        rawTime: now.getSeconds(),
+        random: randomValue
+      };
+      memoArray.push(record);
+      displayRecords(memoArray);
+    }
+
+    function displayRecords(array) {
+      const container = document.getElementById('records');
+      container.innerHTML = '';
+      array.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'box';
+        div.setAttribute('data-index', idx);
+        div.innerHTML = `
+          <p>序号: ${item.id}</p>
+          <p>姓名: ${item.name}</p>
+          <p>备注: ${item.note}</p>
+          <p>记录时间: ${item.time}</p>
+          <p>随机数: ${item.random}</p>
+          ${item.squared !== undefined ? `<p>秒数平方: ${item.squared}</p>` : ''}
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function sortByRandom() {
+      memoArray.sort((a, b) => a.random - b.random);
+      displayRecords(memoArray);
+    }
+
+    function filterSquared() {
+      const filtered = memoArray.filter(item => {
+        const squared = item.rawTime ** 2;
+        return (squared % 10) % 2 === 0;
+      }).map(item => ({ ...item, squared: item.rawTime ** 2 }));
+      displayRecords(filtered);
+    }
+
+    function modifyName() {
+      const inputId = parseInt(document.getElementById('modIndex').value);
+      const newName = document.getElementById('modName').value;
+      const target = memoArray.find(item => item.id === inputId);
+      if (target) {
+        target.name = newName;
+        displayRecords(memoArray);
+      } else {
+        alert("未找到对应的序号");
+      }
+    }
+
+    function filterByName() {
+      const query = document.getElementById('nameFilter').value;
+      const filtered = memoArray.filter(item => item.name.includes(query));
+      displayRecords(filtered);
+    }
+  </script>
+</body>
+
+</html>

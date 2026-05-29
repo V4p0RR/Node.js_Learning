@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body,
+    html {
+      margin: 0;
+      height: 100%;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .left,
+    .right {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .right {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: flex-start;
+    }
+
+    .card {
+      flex: 1 1 calc(33.33% - 10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+      margin: 5px;
+      padding: 10px;
+      text-align: center;
+      background: #f5f5f5;
+      aspect-ratio: 1 / 1;
+    }
+
+    .card img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="left">
+      <div class="form-group">
+        <label>姓名:</label><br>
+        <input type="text" id="name">
+      </div>
+      <div class="form-group">
+        <label>身份证号:</label><br>
+        <input type="text" id="idCard">
+      </div>
+      <div class="form-group">
+        <label>上传图片:</label><br>
+        <input type="file" id="image" accept="image/*">
+      </div>
+      <div class="form-group">
+        <label>邮箱:</label><br>
+        <input type="email" id="email">
+      </div>
+      <button onclick="addEntry()">添加</button>
+    </div>
+
+    <div class="right" id="display"></div>
+  </div>
+
+  <script>
+    const array = [];
+
+    function addEntry() {
+      const nameInput = document.getElementById('name');
+      const idCardInput = document.getElementById('idCard');
+      const imageInput = document.getElementById('image');
+      const emailInput = document.getElementById('email');
+
+      const namePattern = /^[\u4e00-\u9fa5]+$/;
+      const idCardPattern = /^\d{6}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12][0-9]|3[01])\d{3}[0-9Xx]$/;
+      const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+      if (!namePattern.test(nameInput.value)) {
+        alert('姓名只能包含中文字符');
+        return;
+      }
+
+      if (!idCardPattern.test(idCardInput.value)) {
+        alert('身份证号必须为18位，出生日期真实，最后一位为数字或X');
+        return;
+      }
+
+      if (!imageInput.files[0]) {
+        alert('请上传一张图片');
+        return;
+      }
+
+      if (!emailPattern.test(emailInput.value)) {
+        alert('邮箱格式不正确，必须包含@和域名');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        array.push({
+          name: nameInput.value,
+          idCard: idCardInput.value,
+          email: emailInput.value,
+          imageUrl: e.target.result
+        });
+        renderEntries();
+      };
+      reader.readAsDataURL(imageInput.files[0]);
+    }
+
+    function renderEntries() {
+      const display = document.getElementById('display');
+      display.innerHTML = '';
+
+      array.forEach((entry) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const img = document.createElement('img');
+        img.src = entry.imageUrl;
+
+        const info = document.createElement('div');
+        info.innerHTML =
+          `<div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">${entry.name}</div>
+           <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">${entry.idCard}</div>
+           <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;">${entry.email}</div>`;
+
+        card.appendChild(img);
+        card.appendChild(info);
+        display.appendChild(card);
+      });
+    }
+  </script>
+</body>
+
+</html>
